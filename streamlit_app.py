@@ -1,17 +1,34 @@
+
+import os
 import requests
 import streamlit as st
 
-API_URL = "https://llm-backend-service-production.up.railway.app"
+# -------------------------
+# Backend URL
+# -------------------------
+
+try:
+    API_URL = st.secrets["BACKEND_URL"]
+except (KeyError, FileNotFoundError):
+    API_URL = os.getenv(
+        "BACKEND_URL",
+        "http://127.0.0.1:8000"
+    )
+
+API_URL = API_URL.rstrip("/")
+
+# -------------------------
+# Page Configuration
+# -------------------------
+
 st.set_page_config(
     page_title="LLM Chat",
     page_icon="🤖",
     layout="centered",
 )
 
-
 st.title("🤖 LLM Chat Assistant")
 st.write("Chat with the LLM Backend Service")
-
 
 # -------------------------
 # Session State
@@ -19,7 +36,6 @@ st.write("Chat with the LLM Backend Service")
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
-
 
 # -------------------------
 # Sidebar Settings
@@ -53,7 +69,6 @@ max_tokens = st.sidebar.number_input(
     step=50,
 )
 
-
 # -------------------------
 # Clear Chat
 # -------------------------
@@ -62,16 +77,13 @@ if st.sidebar.button("Clear Chat"):
     st.session_state.messages = []
     st.rerun()
 
-
 # -------------------------
 # Display Previous Messages
 # -------------------------
 
 for message in st.session_state.messages:
-
     with st.chat_message(message["role"]):
         st.write(message["content"])
-
 
 # -------------------------
 # Chat Input
@@ -79,14 +91,11 @@ for message in st.session_state.messages:
 
 message = st.chat_input("Type your message...")
 
-
 if message:
 
-    # Show user message
     with st.chat_message("user"):
         st.write(message)
 
-    # Save user message
     st.session_state.messages.append(
         {
             "role": "user",
@@ -136,14 +145,12 @@ if message:
                 ):
 
                     if chunk:
-
                         assistant_response += chunk
 
                         response_placeholder.markdown(
                             assistant_response
                         )
 
-            # Save assistant response
             st.session_state.messages.append(
                 {
                     "role": "assistant",
